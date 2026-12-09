@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { emailProblem } from "@/lib/emailCheck";
 import { useDropdowns } from "@/lib/dropdowns";
-import { Inter, Kaushan_Script } from "next/font/google";
+import { interPage as inter, kaushanScript as script } from "@/app/fonts";
 import {
   Handshake,
   UsersRound,
@@ -20,20 +20,6 @@ import {
   ChevronRight,
   ImageIcon,
 } from "lucide-react";
-
-/* ------------------------------------------------------------------ */
-/*  Fonts (smooth, no heavy bold)                                      */
-/* ------------------------------------------------------------------ */
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-const script = Kaushan_Script({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 /* ------------------------------------------------------------------ */
 /*  Images — change these paths if your assets live somewhere else     */

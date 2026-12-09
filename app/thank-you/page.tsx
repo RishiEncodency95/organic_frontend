@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Inter, Kaushan_Script } from "next/font/google";
+import { interPage as inter, kaushanScript as script } from "@/app/fonts";
 import {
   ArrowRight,
   CalendarDays,
@@ -13,17 +13,6 @@ import {
   Download,
   MapPin,
 } from "lucide-react";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-const script = Kaushan_Script({
-  subsets: ["latin"],
-  weight: "400",
-  display: "swap",
-});
 
 const HERO_IMAGE = "/assets/banner.png";
 const NEXT_EDITION_BANNER = "/assets/next-edition-banner.png";

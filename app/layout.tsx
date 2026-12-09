@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Poppins, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Topbar from "./components/layout/Topbar";
 import Navbar from "./components/layout/Navbar";
@@ -8,30 +7,10 @@ import SocialSidebar from "./components/layout/SocialSidebar";
 import WhatsAppFloat from "./components/layout/WhatsAppFloat";
 import { ChatbotLauncher } from "@/components/chatbot/ChatbotLauncher";
 import SmoothScroll from "./components/SmoothScroll";
+import { poppins, interNext as inter, playfair } from "./fonts";
 
-// Fonts are self-hosted by next/font and exposed as CSS variables; globals.css and inline
-// styles reference these variables, so nothing loads from fonts.googleapis.com at runtime.
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins-next",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter-next",
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-playfair-next",
-  display: "swap",
-  preload: false,
-});
+// Fonts are self-hosted (./fonts: next/font/local) and exposed as CSS variables; globals.css and inline
+// styles reference these variables, so nothing loads from fonts.googleapis.com at build or at runtime.
 
 import {
   HeadScripts,
