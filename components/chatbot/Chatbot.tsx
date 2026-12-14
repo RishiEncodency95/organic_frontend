@@ -12,10 +12,10 @@ import { toRoman } from "./roman";
 import CallMeCard from "./CallMeCard";
 import { useSiteContact } from "@/lib/useSite";
 
-/* Organic Mitra ("Bharat Organic Expo ki sahayak"), the website's chat assistant: Moksha Voyage's chat window (same
+/* Avani ("Bharat Organic Expo ki sahayak"), the website's chat assistant: Moksha Voyage's chat window (same
    size, fonts and behaviour) in Bharat Organic Expo's green and gold. "Namo Gange Namaskar", then the name and how the
    visitor likes to be addressed ("Vijay ji"), except in an urgent case, which is answered at once. The conversation
-   lives on the backend (backend/src/modules/chat): Organic Mitra answers from the expo's knowledge (OpenAI, streamed
+   lives on the backend (backend/src/modules/chat): Avani answers from the expo's knowledge (OpenAI, streamed
    while she writes) and every chat is saved for the team (admin → AI Chatbot).
    The admin's Chatbot Manager sets the name, welcome and quick buttons (GET /chat/config). */
 
@@ -34,14 +34,14 @@ type Lang = "en" | "hi";
 const COPY = {
   en: {
     subtitle: "Bharat Organic Expo Assistant",
-    talkTime: "Total time with Organic Mitra",
+    talkTime: "Total time with Avani",
     placeholder: "Type your message...",
     namePlaceholder: "Type your name...",
     blockedPlaceholder: "This chat is blocked",
     blockedNote: "Chat blocked for offensive language",
     blockedOpensIn: "It opens again in",
     abuseHint: "Please avoid offensive words. Sending this counts as a warning.",
-    // Said (and shown) after each abusive message, by stage (Organic Mitra's manual): a polite request, a warning, the final
+    // Said (and shown) after each abusive message, by stage (Avani's manual): a polite request, a warning, the final
     // warning; the next one closes the chat
     abuseWarning: (n: number, name: string) =>
       named(n <= 1 ? `⚠️ ${name} Ji, may I make a small request? Please avoid using such words. We can have a pleasant and respectful conversation, can't we? Please tell me how I can help you.` : n === 2 ? `⚠️ ${name} Ji, I just made a polite request to avoid such language. If something is bothering you, please feel free to tell me. I'm here to help. However, if this behaviour continues, I may have to bring it to the attention of our senior team. I hope you understand.` : `⚠️ ${name} Ji, I would once again respectfully request you to maintain appropriate and respectful communication. I sincerely hope our conversation does not lead to a formal complaint or further action. However, if this behaviour continues, I will have to suspend your chat access for 24 hours and report this conversation to our senior team. I hope you understand and that such action will not be necessary.`, name),
@@ -128,10 +128,10 @@ const COPY = {
     introMute: "Mute her voice",
     introUnmute: "Turn her voice on",
   },
-  // Hindi as people type it in chats (Roman letters), like Organic Mitra's own Hindi replies
+  // Hindi as people type it in chats (Roman letters), like Avani's own Hindi replies
   hi: {
     subtitle: "आपकी ऑर्गेनिक मित्र",
-    talkTime: "ऑर्गेनिक मित्र के साथ कुल समय",
+    talkTime: "अवनी के साथ कुल समय",
     placeholder: "यहाँ लिखिए...",
     namePlaceholder: "अपना नाम लिखिए...",
     blockedPlaceholder: "यह चैट ब्लॉक है",
@@ -221,7 +221,7 @@ const COPY = {
 
 /* ───────────────────────── Messages ───────────────────────── */
 
-// Quick buttons under the welcome: "ask" goes to Organic Mitra as the visitor's question, "answer" is a reply the team
+// Quick buttons under the welcome: "ask" goes to Avani as the visitor's question, "answer" is a reply the team
 // wrote in the Chatbot Manager, "team" asks for a number to call back
 type Chip =
   | { kind: "ask"; label: string }
@@ -256,7 +256,7 @@ interface Message extends Line {
   event?: "joined" | "left"; // agent: the team joined or left (a note, not a bubble)
   files?: ChatFile[];
   at?: number; // when it appeared (shown under the bubble)
-  live?: boolean; // Organic Mitra is still writing it (or, in a call, someone is still speaking)
+  live?: boolean; // Avani is still writing it (or, in a call, someone is still speaking)
   key?: string; // in a call: the conversation item this bubble shows
   pending?: boolean; // in a call: said in Hindi, waiting for its Hinglish text from the server
   callOffer?: CallOffer; // her offer of a call now: the "call me now / call back" card under it
@@ -290,41 +290,44 @@ interface ChatConfig {
   background?: "default" | "white";
 }
 
-// The suggestions from Organic Mitra's script ("Turant Sahayata · Sevaon Ki Jaankari · Advance Planning"): shortcuts only,
-// the visitor can always type or speak instead
+// The suggestions under her welcome, what visitors to the expo ask most (the admin's Chatbot Manager buttons replace
+// them): shortcuts only, the visitor can always type or speak instead
 const DEFAULT_CHIPS: Record<Lang, Chip[]> = {
   en: [
-    { kind: "ask", label: "Immediate Help" },
-    { kind: "ask", label: "About Our Services" },
-    { kind: "ask", label: "Advance Planning" },
+    { kind: "ask", label: "Book a Stall" },
+    { kind: "ask", label: "Visitor Registration" },
+    { kind: "ask", label: "Expo Details" },
   ],
   hi: [
-    { kind: "ask", label: "तुरंत सहायता" },
-    { kind: "ask", label: "सेवाओं की जानकारी" },
-    { kind: "ask", label: "एडवांस प्लानिंग" },
+    { kind: "ask", label: "स्टॉल बुकिंग" },
+    { kind: "ask", label: "विज़िटर रजिस्ट्रेशन" },
+    { kind: "ask", label: "एक्सपो की जानकारी" },
   ],
 };
 
-const BOT_NAME = "Organic Mitra";
-const BOT_NAME_HI = "ऑर्गेनिक मित्र";
+const BOT_NAME = "Avani";
+const BOT_NAME_HI = "अवनी";
 /** The chatbot's name (admin → Chatbot Settings) as the lines in this language write it */
 const botNameFor = (config: { name?: string; nameHi?: string } | null, lang: Lang) =>
   lang === "hi" ? config?.nameHi || config?.name || BOT_NAME_HI : config?.name || BOT_NAME;
-// The chat header's avatar picture, unless the Chatbot Manager uploaded another avatar
-// (the Organic Mitra of the corner launcher once she has spoken, in namaste: cropped from saumya-launcher-still.webp, her
-// background see-through, so the avatar's cream shows behind her)
-const AVATAR = "/images/chatbot/saumya-avatar-namaste.webp";
-// In the header: that Organic Mitra moving (the corner launcher's animation, 240×391, shown cropped to the same framing), its
-// first frame for visitors who ask for less motion
-const AVATAR_MOVING = "/images/chatbot/saumya-launcher.webp";
-const AVATAR_STILL_FULL = "/images/chatbot/saumya-launcher-still.webp";
+// The chat's avatar picture, unless the Chatbot Manager uploaded another avatar: Avani, the corner launcher's Organic
+// Mitra (Bharat Organic Expo's own, from public/intro.mp4 — the team, 14 Dec 2026: no Moksha Voyage girl), her face and
+// her hands joined in namaste, her backdrop see-through so the avatar's colour shows behind her
+const AVATAR = "/images/chatbot/avani-avatar-namaste.webp";
+// In the header: Avani moving (her first second, there and back; 240×391, framed as the old launcher's), its first
+// frame for visitors who ask for less motion
+const AVATAR_MOVING = "/images/chatbot/avani-launcher.webp";
+const AVATAR_STILL_FULL = "/images/chatbot/avani-launcher-still.webp";
 // The chat's artwork: the ghat at the bottom, distant temples top right, a faint mandala in the corner
-const CHAT_BG = "/images/chatbot/bg.svg";
+const CHAT_BG_TOP = "/images/chatbot/chat-bg-top.svg";
+const CHAT_BG_BOTTOM = "/images/chatbot/chat-bg-bottom.svg";
+// the meadow's green between them, when the chat is tall (phones)
+const CHAT_BG_MEADOW = "#DCEFC9";
 // Visitors may select and copy the chat's text (false: copying is blocked, with a short note why)
 const ALLOW_COPY = true;
 // Her typed reply comes in two parts: her first sentence, then (this much later) the rest
 const REPLY_PART_GAP_MS = 650;
-// Organic Mitra's intro (a 10-second video with her voice): in a video-call window, the first time the chat opens on a page
+// Avani's intro (a 10-second video with her voice): in a video-call window, the first time the chat opens on a page
 // The visitor asks her to speak louder ("zor se boliye", "awaaz badhaiye", "can you speak loudly?") or softer
 const LOUDER = /(?:tez|tej|zor|jor|ऊँच|ऊंच|तेज़?|ज़ोर|जोर)\s*(?:se|से|awaaz|आवाज़?)?\s*(?:bol|बोल)|(?:aawaz|awaaz|awaz|aavaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:badha|badhao|badhaiye|tez|tej|unchi|बढ़ा|बढ़ाओ|बढ़ाइए|बढ़ाइये|तेज़?|ऊँची|ऊंची|up)|(?:sunai|सुनाई)\s*(?:nahi|nahin|नहीं)\s*(?:de|दे)|(?:kam|कम|dheemi|धीमी)\s*(?:sunai|सुनाई)|\b(?:louder|speak\s+(?:up|loud(?:ly|er)?)|can'?t\s+hear|cannot\s+hear|volume\s+up|turn\s+(?:it\s+)?up)\b/i;
 const SOFTER = /(?:aawaz|awaaz|awaz|आवाज़?|volume|वॉल्यूम)\s*(?:thod[ai]\s*|थोड़[ाी]\s*)?(?:kam|कम|dheemi|धीमी|down)|\b(?:too\s+loud|speak\s+(?:softly|softer|quietly)|lower\s+(?:your\s+)?voice|volume\s+down|turn\s+(?:it\s+)?down)\b/i;
@@ -383,8 +386,6 @@ const introGeometry = (box: HTMLElement, avatar: HTMLElement) => {
     inAvatar: `translate(${x - faceX * s}px, ${y - faceY * s}px) scale(${s})`,
   };
 };
-const TEMPLE_TOP = "/images/chatbot/temple-top.svg";
-const MANDALA = "/images/chatbot/mandala.svg";
 const VOICE_KEY = "mv_chat_voice";
 const NOISE_KEY = "mv_chat_noise";
 const CALL_IDLE_MS = 120000; // a call ends itself after this long without anyone talking, unless admin → Chatbot Settings set another time
@@ -398,11 +399,11 @@ const AUTO_HOLD_MS = 60000;
    them again (19 Nov 2026: six times in an hour). */
 const RETURN_AFTER_MS = 30 * 60 * 1000;
 const newestAt = (messages: { at?: number }[]) => Math.max(0, ...messages.map((m) => m.at || 0));
-/* Organic Mitra's Module 31: three minutes before the call's time is up she is told, so a real need or a genuine enquiry gets
+/* Avani's Module 31: three minutes before the call's time is up she is told, so a real need or a genuine enquiry gets
    more time (extend_call) and casual talk a polite close. The pipeline call is told on the server with each reply; the
    realtime call by this note (the pipeline leaves such a note aside). */
 const TIME_NOTE_SECONDS = 180;
-const TIME_NOTE = `THE CALL'S TIME IS ALMOST UP (about 3 minutes left; Organic Mitra's Module 31). Never mention time, limits or cost to them. A real need going on (distress or safety, an urgent problem, a complaint, a payment or registration problem, a stall booking or sponsorship being decided), or a genuine enquiry about the expo still going on: call extend_call in your next reply (the need in a few words) and carry on helping. Only casual talk or general questions: don't extend; ask once whether anything important remains ("अच्छा जी, उम्मीद है हमारी बातचीत उपयोगी रही। भारत ऑर्गेनिक एक्सपो से जुड़ी कोई जरूरी बात बाकी है तो बता दीजिएगा।"), and if nothing does, the natural farewell ("अच्छा जी, फिर कभी बात करेंगे। जब भी भारत ऑर्गेनिक एक्सपो से जुड़ी सहायता चाहिए, बेझिझक संपर्क कीजिएगा। अपना ख्याल रखिएगा। नमो गंगे नमस्कार।") and end_conversation.`;
+const TIME_NOTE = `THE CALL'S TIME IS ALMOST UP (about 3 minutes left; Avani's Module 31). Never mention time, limits or cost to them. A real need going on (distress or safety, an urgent problem, a complaint, a payment or registration problem, a stall booking or sponsorship being decided), or a genuine enquiry about the expo still going on: call extend_call in your next reply (the need in a few words) and carry on helping. Only casual talk or general questions: don't extend; ask once whether anything important remains ("अच्छा जी, उम्मीद है हमारी बातचीत उपयोगी रही। भारत ऑर्गेनिक एक्सपो से जुड़ी कोई जरूरी बात बाकी है तो बता दीजिएगा।"), and if nothing does, the natural farewell ("अच्छा जी, फिर कभी बात करेंगे। जब भी भारत ऑर्गेनिक एक्सपो से जुड़ी सहायता चाहिए, बेझिझक संपर्क कीजिएगा। अपना ख्याल रखिएगा। नमो गंगे नमस्कार।") and end_conversation.`;
 const callIdleMs = (config: { callIdleSeconds?: number } | null) => {
   const n = Number(config?.callIdleSeconds);
   return Number.isFinite(n) && n >= 30 ? n * 1000 : CALL_IDLE_MS;
@@ -454,7 +455,7 @@ const MUTED_KEY = "mv_chat_muted";
 const BLOCK_KEY = "mv_chat_block";
 // This browser, for admin → Chat Visitors: people on one Wi-Fi share an IP, so each browser is its own visitor there
 const BROWSER_KEY = "mv_chat_browser";
-const STRIKES_TO_BLOCK = 4; // abusive messages before the chat blocks itself (three warnings first: Organic Mitra's manual)
+const STRIKES_TO_BLOCK = 4; // abusive messages before the chat blocks itself (three warnings first: Avani's manual)
 const BLOCK_MS = 24 * 60 * 60 * 1000;
 const MAX_NAME_ASKS = 3; // after this many tries the chat carries on without a name
 const CHAT_END_AFTER_GOODBYE_MS = 10000; // the chat ends this long after the goodbye, unless the visitor carries on
@@ -605,7 +606,7 @@ const extractName = (text: string): string | null => {
 // "ok thanks", "bye", "dhanyavaad": the visitor is done
 const VISITOR_DONE = /^(ok(ay)?|thanks?|thank (you|u)|ty|bye|good ?bye|dhanyavaad|dhanyawad|dhanywad|shukriya|theek hai|thik hai|bas|nothing( else)?|no thanks?)\b[\s\w!.🙏]*$/iu;
 
-/* ── Links in Organic Mitra's replies: [label](url), **bold**, bare URLs and "- " bullets ── */
+/* ── Links in Avani's replies: [label](url), **bold**, bare URLs and "- " bullets ── */
 // The live site, and the old staging address that older replies may still link to
 const SITE_HOSTS = new Set(["bharatorganicexpo.com", "www.bharatorganicexpo.com", new URL(SITE_URL).host]);
 // A page of this website opens in the same tab (and stays on localhost while testing); other sites open in a new one
@@ -852,7 +853,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const [avatarLanding, setAvatarLanding] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   // Every chat starts in English; a message in Hindi / Hinglish switches the chat's own text
-  // Hinglish first, as in Organic Mitra's script; English when the visitor writes English
+  // Hinglish first, as in Avani's script; English when the visitor writes English
   const [lang, setLang] = useState<Lang>("hi");
   const [muted, setMuted] = useState(() => stored(MUTED_KEY) === "1");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -876,7 +877,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const [busy, setBusy] = useState(false); // waiting for (or reading) a reply: no new message until it's done
   const [input, setInput] = useState("");
   const [askingName, setAskingName] = useState(() => !stored(NAME_KEY));
-  // Live chat: someone from the team has taken the chat over, so Organic Mitra isn't replying
+  // Live chat: someone from the team has taken the chat over, so Avani isn't replying
   const [teamLive, setTeamLive] = useState(false);
   const teamLiveRef = useRef(false);
   const teamSinceRef = useRef(0); // server time: the team's messages after this are new (0 = not asked yet)
@@ -909,7 +910,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const inputRef = useRef<HTMLInputElement>(null);
   const closingAtRef = useRef<number | null>(null);
 
-  /* ── Organic Mitra's voice: replies read out in her calm voice (OpenAI), and the visitor can speak ── */
+  /* ── Avani's voice: replies read out in her calm voice (OpenAI), and the visitor can speak ── */
   const [voiceOn, setVoiceOn] = useState(() => stored(VOICE_KEY) === "1");
   /* The conversation can't be copied (selected, copied, cut or right-clicked); trying shows a short note */
   const [copyNote, setCopyNote] = useState(false);
@@ -934,7 +935,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const recordTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   /* ── The spoken call (OpenAI Realtime over WebRTC, as in the Design House chat): the visitor just talks, can talk
-     over Organic Mitra, and both sides appear in the chat as they are said ── */
+     over Avani, and both sides appear in the chat as they are said ── */
   const [canTalk] = useState(canCall);
   const [callState, setCallState] = useState<"off" | "connecting" | "on">("off");
   const [micMuted, setMicMuted] = useState(false);
@@ -955,7 +956,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
   const goodbyeCutRef = useRef(false);
   const endTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const callTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // Her note that the call's time is almost up (Organic Mitra's Module 31; see scheduleCallEnd)
+  // Her note that the call's time is almost up (Avani's Module 31; see scheduleCallEnd)
   const timeNoteTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const endCallRef = useRef<(note?: string) => void>(() => {});
   /* "Abhi baat karwao" in the call (call_me_now): their phone is being called (or the card asks for the number): the
@@ -1099,7 +1100,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
   /* ── Sound effects, generated in the browser (no audio files) ──
      Browsers only allow sound that starts from a click, so the audio is unlocked inside click handlers
-     (opening the chat, send) and Organic Mitra's later replies can then play. */
+     (opening the chat, send) and Avani's later replies can then play. */
   const audio = () => {
     try {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -1139,7 +1140,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     });
   };
 
-  // New message from Organic Mitra: "ding-dong"
+  // New message from Avani: "ding-dong"
   const playIncoming = () => chime([[880, 0], [1318.5, 0.13]], 0.32, 0.55);
   // The chat opens: a soft temple bell (ghanti), its inharmonic overtones ringing out slowly
   const playOpen = () => {
@@ -1303,7 +1304,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           void botSay([{ text: res.status === 429 ? copy().tooFast(phoneRef.current) : copy().micFailed }]);
           return;
         }
-        // They spoke, so Organic Mitra answers aloud too
+        // They spoke, so Avani answers aloud too
         if (!voiceOnRef.current) setVoice(true);
         send(said);
       } catch {
@@ -1331,7 +1332,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     });
   const dropBubble = (key: string) => setMessages((prev) => prev.filter((m) => m.key !== key));
 
-  /* Saves what was said in the call and shows it in its bubble. Hindi (Organic Mitra speaks from Devanagari, for the accent,
+  /* Saves what was said in the call and shows it in its bubble. Hindi (Avani speaks from Devanagari, for the accent,
      and the visitor's words are written down in Devanagari) is shown as Hinglish in Roman letters: the bubble waits
      with "typing" dots until the server sends it back rewritten. */
   const saveTurn = (role: "user" | "assistant", text: string, key?: string) => {
@@ -1379,13 +1380,13 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     );
   };
 
-  // What Organic Mitra asked for in the call: save the name / number, search the team's notes, or end the call
+  // What Avani asked for in the call: save the name / number, search the team's notes, or end the call
   const runCallTools = async (requested: NonNullable<NonNullable<CallEvent["response"]>["output"]>) => {
     let replyAgain = false;
     for (const tool of requested) {
       const call = callRef.current;
       if (!call || !tool.call_id) return;
-      /* Details for the visitor to read at their own pace (Organic Mitra's Module 31: package inclusions, prices, documents, the
+      /* Details for the visitor to read at their own pace (Avani's Module 31: package inclusions, prices, documents, the
          address): shown in the chat as her message and saved with it; she then says only a short line about them */
       if (tool.name === "show_in_chat") {
         let text = "";
@@ -1447,7 +1448,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         const given = data?.output as { ok?: unknown; seconds_left?: unknown } | undefined;
         if (tool.name === "extend_call" && given?.ok === true && typeof given.seconds_left === "number") scheduleCallEnd(given.seconds_left);
         if (data?.name) {
-          // Organic Mitra learned the visitor's name in the call: the typed chat knows it too
+          // Avani learned the visitor's name in the call: the typed chat knows it too
           remember(sessionIdRef.current, data.name);
           setAskingName(false);
           pendingRef.current = "";
@@ -1455,7 +1456,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           if (introRef.current === "listening" || introRef.current === "on") finishIntroRef.current();
         }
       } catch {
-        // Organic Mitra carries on without it
+        // Avani carries on without it
       }
       callRef.current?.send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: tool.call_id, output: JSON.stringify(output) } });
       replyAgain = true;
@@ -1474,10 +1475,10 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         break;
       }
       case "pipeline.other_voice": {
-        /* Another voice in the room (Deepgram's diarize): left out of what Organic Mitra heard. Not shown to the visitor — the
+        /* Another voice in the room (Deepgram's diarize): left out of what Avani heard. Not shown to the visitor — the
            team sees it in admin → Demo Bot (its trace) and Voice Separation; here only the browser console has it */
         const left = String(event.text || "").trim();
-        if (left) console.debug(`[Organic Mitra] another voice left out: "${left}"`);
+        if (left) console.debug(`[Avani] another voice left out: "${left}"`);
         break;
       }
       case "pipeline.show": {
@@ -1491,7 +1492,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         if (event.blocked) closeForAbuse(() => blockFor(event.blockedFor), event.blockedFor === null, Boolean(event.said));
         break;
       case "pipeline.name":
-        // Organic Mitra has heard their name (the pipeline call says so the moment it knows): from the video call into her
+        // Avani has heard their name (the pipeline call says so the moment it knows): from the video call into her
         // avatar now, while she answers and saves it (even while the video is still talking: it stops for her answer)
         if (introRef.current === "listening" || introRef.current === "on") finishIntroRef.current();
         break;
@@ -1545,9 +1546,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           goodbyeCutRef.current = false;
           clearTimeout(endTimerRef.current);
         }
-        // Abusive words are never shown or answered (what Organic Mitra started saying is stopped and they leave the
+        // Abusive words are never shown or answered (what Avani started saying is stopped and they leave the
         // conversation); they count as a warning, as typed ones do, and she says the warning aloud. (Not a word the
-        // recognizer may have made of an ordinary one — "Sikh" heard as "sex": Organic Mitra judges those, isAbusiveSpoken)
+        // recognizer may have made of an ordinary one — "Sikh" heard as "sex": Avani judges those, isAbusiveSpoken)
         if (isAbusiveSpoken(text)) {
           dropBubble(event.item_id);
           callRef.current?.send({ type: "response.cancel" });
@@ -1640,7 +1641,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         }
         break;
       case "error":
-        console.warn("[Organic Mitra] call:", event.error?.code, event.error?.message);
+        console.warn("[Avani] call:", event.error?.code, event.error?.message);
         break;
       default:
         break;
@@ -1663,8 +1664,8 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     }
     const text = offer.callId
       ? english
-        ? `📞 Our call is coming to your phone (…${offer.last4}). Please pick it up — Organic Mitra will connect you to our senior there.`
-        : `📞 आपके फ़ोन (…${offer.last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं ऑर्गेनिक मित्र आपको हमारे सीनियर से जोड़ देंगी।`
+        ? `📞 Our call is coming to your phone (…${offer.last4}). Please pick it up — Avani will connect you to our senior there.`
+        : `📞 आपके फ़ोन (…${offer.last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं अवनी आपको हमारे सीनियर से जोड़ देंगी।`
       : english
         ? "Tap “Call me now” below: once your number is verified with the WhatsApp OTP, our call reaches your phone in 10–15 seconds."
         : "नीचे “अभी कॉल करें” दबाइए — नंबर WhatsApp OTP से पक्का होते ही 10–15 सेकंड में हमारी कॉल आपके फ़ोन पर आएगी।";
@@ -1692,8 +1693,8 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
           void botSay([
             {
               text: english
-                ? `📞 Our call is coming to your phone (…${last4}). Please pick it up — Organic Mitra will connect you to our senior there.`
-                : `📞 आपके फ़ोन (…${last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं ऑर्गेनिक मित्र आपको हमारे सीनियर से जोड़ देंगी।`,
+                ? `📞 Our call is coming to your phone (…${last4}). Please pick it up — Avani will connect you to our senior there.`
+                : `📞 आपके फ़ोन (…${last4}) पर हमारी कॉल आ रही है। कृपया उठाइए — वहीं अवनी आपको हमारे सीनियर से जोड़ देंगी।`,
               callOffer: { verified: true, last4, callId: placed.callId },
             },
           ]);
@@ -1850,7 +1851,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       onClosed: () => endCallRef.current(COPY[langRef.current].callDropped),
     };
     try {
-      // Deepgram hears, OpenAI thinks, Sarvam speaks (in Organic Mitra's Hindi voice) when the backend offers it;
+      // Deepgram hears, OpenAI thinks, Sarvam speaks (in Avani's Hindi voice) when the backend offers it;
       // otherwise, or if its connection fails, the OpenAI Realtime call
       let call: Call | null = null;
       // Their earlier conversation first (it may carry on in another session: the team closed this one): whether she
@@ -1863,7 +1864,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         } catch (error) {
           const reason = (error as DOMException)?.name;
           if (reason === "NotAllowedError" || reason === "NotFoundError") throw error;
-          console.warn("[Organic Mitra] pipeline call failed, trying the realtime call:", (error as Error)?.message);
+          console.warn("[Avani] pipeline call failed, trying the realtime call:", (error as Error)?.message);
         }
       }
       if (!call) call = await openCall({ ...callEvents, connect: async (offer) => (await ask({ sdp: offer })).sdp || "" }, { noiseCancel: noiseOn });
@@ -1884,7 +1885,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
       checkedInRef.current = false;
       setCallState("on");
       setMicMuted(false);
-      // Organic Mitra speaks first, in Hindi: opened by the chat, the welcome from AI Training asks "talk or type?"
+      // Avani speaks first, in Hindi: opened by the chat, the welcome from AI Training asks "talk or type?"
       choosingRef.current = askTalkOrType;
       const welcome =
         askTalkOrType && greeting
@@ -2064,7 +2065,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     callRef.current?.setNoiseCancel(next);
   };
 
-  // Typed during a call: it goes into the same conversation and Organic Mitra answers aloud
+  // Typed during a call: it goes into the same conversation and Avani answers aloud
   const typeInCall = (text: string) => {
     const call = callRef.current;
     if (!call) return;
@@ -2183,7 +2184,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     store(SALUTATION_KEY, salutation);
   };
 
-  // How Organic Mitra addresses the visitor (with "ji"): the confirmed form, else the name, never "Visitor"
+  // How Avani addresses the visitor (with "ji"): the confirmed form, else the name, never "Visitor"
   const addressOf = () => stored(SALUTATION_KEY) || (nameRef.current && nameRef.current !== "Visitor" ? nameRef.current : "");
   // The welcome-back line: admin → AI Training's ("Welcome back"), else the built-in one, with how they are addressed
   const welcomeBackLine = (name: string, lang: Lang = langRef.current) => {
@@ -2324,7 +2325,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     else await botSay([...welcomeLines(), { text: copy().welcome(shown), chips: chips() }]);
   };
 
-  /* ── A question for Organic Mitra: POST /chat streams the reply (Server-Sent Events) into one bubble ── */
+  /* ── A question for Avani: POST /chat streams the reply (Server-Sent Events) into one bubble ── */
   const ask = async (question: string, retry = true): Promise<void> => {
     await queueRef.current; // let the scripted lines finish first
     let restart = false;
@@ -2405,7 +2406,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
         } else show(res.status === 429 ? copy().tooFast(phoneRef.current) : copy().offline(phoneRef.current));
         return;
       }
-      // The team has taken the chat over: the message went to them and Organic Mitra doesn't reply
+      // The team has taken the chat over: the message went to them and Avani doesn't reply
       if ((res.headers.get("content-type") || "").includes("application/json")) {
         const body = await res.json().catch(() => null);
         if (body?.data?.agent) {
@@ -2484,7 +2485,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     if (VISITOR_DONE.test(question.trim()) && reply && !/[?؟]\s*$/.test(reply.trim())) closingAtRef.current = Date.now() + CHAT_END_AFTER_GOODBYE_MS;
   };
 
-  /* ── The name, before the first answer (Organic Mitra's script: name first, then how they like to be addressed) ── */
+  /* ── The name, before the first answer (Avani's script: name first, then how they like to be addressed) ── */
   const takeName = async (text: string) => {
     const said = text.trim();
 
@@ -3006,9 +3007,9 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
     if (!next) playIncoming(); // turning the chime on plays it, so it's clear it works
   };
 
-  // The visitor's message has been read once Organic Mitra has replied after it (blue ticks)
+  // The visitor's message has been read once Avani has replied after it (blue ticks)
   const seen = (index: number) => messages.slice(index + 1).some((m) => m.from !== "user");
-  // Show the avatar only on the first of consecutive messages from Organic Mitra
+  // Show the avatar only on the first of consecutive messages from Avani
   const showAvatar = (index: number) => messages[index].from === "bot" && messages[index - 1]?.from !== "bot";
   const lastId = messages[messages.length - 1]?.id;
   // Only her latest offer of a call shows its card
@@ -3143,7 +3144,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                     {config?.avatar ? (
                       <Image src={avatar} alt={botName} width={50} height={50} className="h-full w-full object-cover" />
                     ) : (
-                      /* No avatar uploaded in the admin: Organic Mitra moving, as in the corner once she has spoken (the same
+                      /* No avatar uploaded in the admin: Avani moving, as in the corner once she has spoken (the same
                          animation, already loaded there), framed like the still avatar: her face, her hands in namaste */
                       <picture>
                         <source media="(prefers-reduced-motion: reduce)" srcSet={AVATAR_STILL_FULL} />
@@ -3167,7 +3168,7 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  {/* No "AI" label in the header (Organic Mitra's script); she answers honestly when asked */}
+                  {/* No "AI" label in the header (Avani's script); she answers honestly when asked */}
                   <div className="flex min-w-0 items-center gap-2">
                     <p className="truncate text-[18px] leading-tight font-bold">{teamLive ? t.teamTitle : botName}</p>
                     {/* Total time with her in this conversation (minutes : seconds) */}
@@ -3330,13 +3331,21 @@ const Chatbot = ({ isOpen, setIsOpen, openRef, openAtOnce, onConfig }: ChatbotPr
 
             {!isMinimized && (
               <>
-                {/* Messages over the ghat artwork (the artwork stays put while the messages scroll) */}
-                <div className={`relative min-h-0 flex-1 ${whiteBg ? "bg-white" : "bg-[linear-gradient(#f5faf1,#ecf5e6)]"}`}>
+                {/* Messages over the morning scene: the sky, the sun and the mountains always at the top, the meadow in
+                    bloom always at the bottom, whatever the chat's height (the artwork stays put while the messages scroll) */}
+                <div className={`relative min-h-0 flex-1 ${whiteBg ? "bg-white" : "bg-[#dcefc9]"}`}>
                   <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${whiteBg ? "hidden" : ""}`}>
-                    <div className="absolute -top-12 -left-16 h-44 w-44 bg-contain bg-no-repeat opacity-35" style={{ backgroundImage: `url(${MANDALA})` }} />
-                    <div className="absolute top-0 right-0 h-[72px] w-[48%] bg-contain bg-right-top bg-no-repeat opacity-75" style={{ backgroundImage: `url(${TEMPLE_TOP})` }} />
-                    <span aria-hidden="true" className="absolute top-[30%] left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none bg-contain bg-center bg-no-repeat opacity-[0.08]" style={{ width: 150, height: 150, backgroundImage: "url(/organic-mitra-logo.png)" }} />
-                    <div className="absolute inset-x-0 bottom-0 h-[62%] bg-bottom bg-no-repeat [background-size:100%_auto]" style={{ backgroundImage: `url(${CHAT_BG})` }} />
+                    <div
+                      className="absolute inset-0 bg-no-repeat"
+                      style={{
+                        backgroundColor: CHAT_BG_MEADOW,
+                        backgroundImage: `url(${CHAT_BG_BOTTOM}), url(${CHAT_BG_TOP})`,
+                        backgroundPosition: "center bottom, center top",
+                        backgroundSize: "100% auto, 100% auto",
+                      }}
+                    />
+                    {/* a light veil only behind the middle of the messages, so they read clearly; the scene stays bright */}
+                    <div className="absolute inset-x-0 top-[30%] h-[36%] bg-[radial-gradient(65%_55%_at_50%_50%,rgba(255,253,246,0.32),transparent_75%)]" />
                   </div>
                   {copyNote && (
                     <div role="status" className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-4">

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">
+<!-- Avani's chat, the bottom: a meadow in bloom — rolling green with crop rows, marigolds, pink and white flowers,
+     sunflowers, golden wheat on the left, a leafy branch on the right, butterflies. Its top is see-through, so it rises
+     out of the meadow's green under the mountains (chat-bg-top.svg). Always shown at the bottom of the chat. -->
+<defs>
+  <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C3E3A5"/><stop offset="1" stop-color="#A5D386"/></linearGradient>
+  <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BC66A"/><stop offset="1" stop-color="#4F9C3E"/></linearGradient>
+  <linearGradient id="wheat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D57D"/><stop offset="1" stop-color="#D9A441"/></linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66B055"/><stop offset="1" stop-color="#2F7A3B"/></linearGradient>
+  <path id="lf" d="M0 0c7-9 20-11 30-5c-6 11-19 15-30 5z"/>
+  <!-- a five-petal flower (petals filled by the group, a gold centre) -->
+  <g id="fl"><circle cx="0" cy="-3.2" r="3"/><circle cx="3" cy="-1" r="3"/><circle cx="1.9" cy="2.6" r="3"/><circle cx="-1.9" cy="2.6" r="3"/><circle cx="-3" cy="-1" r="3"/><circle r="2" fill="#F4B227"/></g>
+  <!-- a marigold: layered round petals -->
+  <g id="mg"><circle r="5.2"/><circle r="3.6" fill="#FFB020"/><circle r="1.8" fill="#E07B0C"/></g>
+  <!-- a sunflower head -->
+  <g id="sf">
+    <g fill="#FFC83A">
+      <ellipse cx="0" cy="-9" rx="3" ry="6"/><ellipse cx="0" cy="9" rx="3" ry="6"/><ellipse cx="-9" cy="0" rx="6" ry="3"/><ellipse cx="9" cy="0" rx="6" ry="3"/>
+      <ellipse cx="6.4" cy="-6.4" rx="3" ry="6" transform="rotate(45 6.4 -6.4)"/><ellipse cx="-6.4" cy="6.4" rx="3" ry="6" transform="rotate(45 -6.4 6.4)"/>
+      <ellipse cx="-6.4" cy="-6.4" rx="3" ry="6" transform="rotate(-45 -6.4 -6.4)"/><ellipse cx="6.4" cy="6.4" rx="3" ry="6" transform="rotate(-45 6.4 6.4)"/>
+    </g>
+    <circle r="5.4" fill="#7A4A1E"/><circle r="3.4" fill="#5B3414"/>
+  </g>
+  <style>
+    .sway{transform-box:fill-box;transform-origin:center bottom;animation:sway 6s ease-in-out infinite}
+    .sway2{transform-box:fill-box;transform-origin:center bottom;animation:sway 7.5s ease-in-out infinite reverse}
+    .fly1{animation:fly1 12s ease-in-out infinite}
+    .fly2{animation:fly2 15s ease-in-out infinite}
+    .wing{transform-box:fill-box;transform-origin:center;animation:flap .35s ease-in-out infinite alternate}
+    @keyframes sway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
+    @keyframes fly1{0%,100%{transform:translate(0,0)}25%{transform:translate(16px,-10px)}50%{transform:translate(30px,2px)}75%{transform:translate(12px,8px)}}
+    @keyframes fly2{0%,100%{transform:translate(0,0)}30%{transform:translate(-18px,-8px)}60%{transform:translate(-30px,4px)}}
+    @keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+</defs>
+
+<!-- the meadow rising out of the green -->
+<path d="M0 62C50 44 110 42 170 52C230 62 290 58 360 44V200H0z" fill="url(#hill)" opacity=".9"/>
+<path d="M0 92C56 76 120 74 182 84C244 94 300 88 360 76V200H0z" fill="url(#field)"/>
+<g fill="none" stroke="#A9D98C" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round">
+  <path d="M0 112c62-14 124-14 186-2s116 8 174-6"/>
+  <path d="M0 138c64-12 128-12 190 0s112 6 170-6"/>
+  <path d="M0 166c66-10 130-10 192 2s110 4 168-6"/>
+</g>
+
+<!-- flowers far away: small dots of colour -->
+<g opacity=".9">
+  <g fill="#FFFFFF"><circle cx="92" cy="96" r="1.6"/><circle cx="140" cy="92" r="1.4"/><circle cx="226" cy="98" r="1.6"/><circle cx="268" cy="94" r="1.4"/></g>
+  <g fill="#F9A8D4"><circle cx="116" cy="100" r="1.6"/><circle cx="200" cy="94" r="1.5"/><circle cx="292" cy="90" r="1.6"/></g>
+  <g fill="#FCD34D"><circle cx="160" cy="98" r="1.7"/><circle cx="248" cy="102" r="1.6"/><circle cx="74" cy="104" r="1.5"/></g>
+</g>
+
+<!-- flowers in the middle -->
+<g fill="#FFFFFF"><use href="#fl" transform="translate(132 122) scale(.7)"/><use href="#fl" transform="translate(238 118) scale(.65)"/><use href="#fl" transform="translate(96 140) scale(.75)"/></g>
+<g fill="#F472B6"><use href="#fl" transform="translate(176 126) scale(.7)"/><use href="#fl" transform="translate(284 130) scale(.75)"/><use href="#fl" transform="translate(212 146) scale(.8)"/></g>
+<g fill="#C4B5FD"><use href="#fl" transform="translate(150 150) scale(.7)"/><use href="#fl" transform="translate(262 152) scale(.7)"/></g>
+<g fill="#FB923C"><use href="#mg" transform="translate(118 158) scale(.8)"/><use href="#mg" transform="translate(196 170) scale(.85)"/><use href="#mg" transform="translate(248 176) scale(.9)"/></g>
+
+<!-- flowers in front -->
+<g fill="#F472B6"><use href="#fl" transform="translate(150 186) scale(1.15)"/></g>
+<g fill="#FFFFFF"><use href="#fl" transform="translate(228 192) scale(1.1)"/><use href="#fl" transform="translate(304 182) scale(1.05)"/></g>
+<g fill="#F97316"><use href="#mg" transform="translate(178 190) scale(1.15)"/><use href="#mg" transform="translate(276 194) scale(1.05)"/></g>
+
+<!-- sunflowers -->
+<g class="sway2">
+  <path d="M82 200c0-22 2-40 6-56" fill="none" stroke="#4E8E3C" stroke-width="2.4" stroke-linecap="round"/>
+  <use href="#lf" transform="translate(84 176) rotate(-150) scale(.7)" fill="url(#leaf)"/>
+  <use href="#lf" transform="translate(86 166) rotate(-20) scale(.6)" fill="url(#leaf)"/>
+  <use href="#sf" transform="translate(88 140) scale(.95)"/>
+</g>
+<g class="sway" style="animation-delay:-3s">
+  <path d="M104 200c0-16 0-28 2-40" fill="none" stroke="#4E8E3C" stroke-width="2" stroke-linecap="round"/>
+  <use href="#lf" transform="translate(105 184) rotate(-30) scale(.55)" fill="url(#leaf)"/>
+  <use href="#sf" transform="translate(106 158) scale(.72)"/>
+</g>
+
+<!-- golden wheat, front left -->
+<g class="sway">
+  <g stroke="#C9963A" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path d="M20 200c2-30 5-54 12-76"/><path d="M38 200c0-26 2-48 7-70"/><path d="M8 200c3-22 5-40 3-60"/>
+  </g>
+  <g fill="url(#wheat)">
+    <ellipse cx="32" cy="120" rx="3" ry="6.6" transform="rotate(-18 32 120)"/><ellipse cx="36" cy="109" rx="2.8" ry="6" transform="rotate(14 36 109)"/>
+    <ellipse cx="29" cy="132" rx="2.8" ry="6" transform="rotate(-26 29 132)"/><ellipse cx="38" cy="122" rx="2.8" ry="6" transform="rotate(20 38 122)"/>
+    <ellipse cx="44" cy="128" rx="2.8" ry="6" transform="rotate(-10 44 128)"/><ellipse cx="47" cy="117" rx="2.6" ry="5.6" transform="rotate(16 47 117)"/>
+    <ellipse cx="43" cy="141" rx="2.6" ry="5.6" transform="rotate(-22 43 141)"/><ellipse cx="11" cy="138" rx="2.6" ry="5.6" transform="rotate(-8 11 138)"/>
+    <ellipse cx="14" cy="149" rx="2.6" ry="5.6" transform="rotate(18 14 149)"/><ellipse cx="8" cy="152" rx="2.4" ry="5.2" transform="rotate(-20 8 152)"/>
+  </g>
+</g>
+
+<!-- a leafy branch with blossoms, front right -->
+<g class="sway2">
+  <path d="M360 118c-24 6-42 22-54 42c-6 10-9 24-10 40" fill="none" stroke="#3F8A47" stroke-width="2.4" stroke-linecap="round"/>
+  <g fill="url(#leaf)">
+    <use href="#lf" transform="translate(334 124) rotate(-160) scale(1.2)"/>
+    <use href="#lf" transform="translate(322 132) rotate(-40) scale(1.05)"/>
+    <use href="#lf" transform="translate(310 148) rotate(-170) scale(1.1)"/>
+    <use href="#lf" transform="translate(302 160) rotate(-32) scale(.95)"/>
+    <use href="#lf" transform="translate(298 180) rotate(-175) scale(.9)"/>
+  </g>
+  <g fill="#FBCFE8"><use href="#fl" transform="translate(318 126) scale(.9)"/><use href="#fl" transform="translate(300 152) scale(.8)"/></g>
+</g>
+
+<!-- grass at the very front -->
+<g fill="none" stroke="#3E8A3A" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+  <path d="M60 200c0-8 2-14 5-18M66 200c0-6-1-11-4-15M130 200c0-7 2-12 5-16M136 200c0-6-2-10-5-13M208 200c0-8 2-13 6-17M214 200c0-6-1-10-4-13M262 200c0-7 2-12 5-15M330 200c0-8-2-13-5-17"/>
+</g>
+
+<!-- butterflies -->
+<g class="fly1">
+  <g transform="translate(150 70)">
+    <g class="wing"><path d="M0 0c-6-8-14-6-12 0c-4 5 4 10 12 0z" fill="#F59E0B"/><path d="M0 0c6-8 14-6 12 0c4 5-4 10-12 0z" fill="#FBBF24"/></g>
+    <path d="M0-4v8" stroke="#5B3414" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+</g>
+<g class="fly2">
+  <g transform="translate(262 62) scale(.8)">
+    <g class="wing"><path d="M0 0c-6-8-14-6-12 0c-4 5 4 10 12 0z" fill="#EC4899"/><path d="M0 0c6-8 14-6 12 0c4 5-4 10-12 0z" fill="#F9A8D4"/></g>
+    <path d="M0-4v8" stroke="#5B3414" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+</g>
+</svg>
